@@ -9,7 +9,7 @@
   background: radial-gradient(ellipse at 50% 55%, #07160b 0%, #010203 65%);
   overflow: hidden;
   opacity: 1;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.32s ease;
 }
 
 .preloader--fade {

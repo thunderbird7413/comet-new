@@ -4,7 +4,9 @@ import { useState, useEffect } from "react";
 import "./Preloader.css";
 
 export default function Preloader() {
-  const START_PROGRESS = 75;
+  const START_PROGRESS = 63;
+  const DURATION = 1200;
+  const FADE_OUT_MS = 320;
   const [progress, setProgress] = useState(START_PROGRESS);
   const [fading, setFading] = useState(false);
   const [done, setDone] = useState(false);
@@ -19,31 +21,53 @@ export default function Preloader() {
 
   // Smooth progress animation
   useEffect(() => {
-    const DURATION = 3000;
     let start: number | null = null;
-    let raf: number;
+    let raf = 0;
+    let fadeTimeout = 0;
+    let lastRounded = START_PROGRESS;
+    let finished = false;
+
+    const complete = () => {
+      if (finished) return;
+      finished = true;
+
+      setProgress(100);
+      // Fire immediately so Hero/Nav can start animating while preloader is fading.
+      window.dispatchEvent(new Event("landing-complete"));
+      (window as any).comet_landed = true;
+      document.body.style.overflow = "";
+      setFading(true);
+      fadeTimeout = window.setTimeout(() => {
+        setDone(true);
+      }, FADE_OUT_MS);
+    };
 
     const tick = (ts: number) => {
+      if (finished) return;
       if (start === null) start = ts;
       const elapsedRatio = Math.min((ts - start) / DURATION, 1);
       const p = START_PROGRESS + elapsedRatio * (100 - START_PROGRESS);
-      setProgress(p);
-      if (p < 100) {
+      const rounded = Math.round(p);
+
+      // Update only when visible value changes to avoid unnecessary re-renders.
+      if (rounded !== lastRounded) {
+        lastRounded = rounded;
+        setProgress(p);
+      }
+
+      if (elapsedRatio < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        // Fire immediately so Hero starts animating while preloader is still fading
-        window.dispatchEvent(new Event("landing-complete"));
-        (window as any).comet_landed = true;
-        document.body.style.overflow = "";
-        setFading(true);
-        setTimeout(() => {
-          setDone(true);
-        }, 600);
+        complete();
       }
     };
 
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(fadeTimeout);
+      document.body.style.overflow = "";
+    };
   }, []);
 
   if (done) return null;

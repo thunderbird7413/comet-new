@@ -5,9 +5,6 @@ import Link from "next/link";
 import { useAuth } from "./AuthContext";
 
 
-import { Canvas } from "@react-three/fiber";
-import EmeraldSmoke from "./EmeraldSmoke";
-
 import { motion } from "framer-motion";
 
 import { useState, useEffect } from "react";
@@ -130,14 +127,6 @@ export default function Hero() {
           <img src="/logos/cdc_3d.png" alt="CDC IITR" className="hero-logo" />
         </motion.div>
       </div>
-
-      <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0 }}>
-        <Canvas gl={{ alpha: true }} camera={{ position: [0, 0, 10], fov: 50 }}>
-          <ambientLight intensity={0.5} />
-          <EmeraldSmoke start={start} />
-        </Canvas>
-      </div>
-
       <div className="vignette" />
     </section>
   );
